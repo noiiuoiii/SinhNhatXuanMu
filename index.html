@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinh Nhật Xuân Mu</title>
+  <style>
+    :root {
+      --pink-soft: #fff0f5;
+      --pink-light: #ffd6e7;
+      --pink-mid: #ff9ec4;
+      --pink-deep: #f06292;
+      --white: #ffffff;
+      --text: #7a2946;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, var(--white) 0%, var(--pink-soft) 45%, var(--pink-light) 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Decorative floating strawberries & cakes */
+    .deco {
+      position: fixed;
+      font-size: 20px;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Password Screen */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--white), var(--pink-soft), var(--pink-light));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .lock-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid var(--pink-mid);
+      border-radius: 24px;
+      padding: 20px 24px;
+      width: min(320px, 90vw);
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(240, 98, 146, 0.22);
+    }
+
+    .lock-usagi {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      margin: 0 auto 10px;
+      display: block;
+      mix-blend-mode: multiply;
+    }
+
+    .lock-card h2 {
+      font-size: 18px;
+      color: var(--pink-deep);
+      margin-bottom: 10px;
+    }
+
+    .lock-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--pink-mid);
+      text-align: center;
+      font-size: 18px;
+      letter-spacing: 4px;
+      outline: none;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--pink-mid), var(--pink-deep));
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(240, 98, 146, 0.35);
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    #lock-error {
+      color: #d81b60;
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* Main 1-Screen Stage */
+    #main-stage {
+      display: none;
+      position: relative;
+      width: min(440px, 98vw);
+      height: min(760px, 98vh);
+      background: rgba(255, 255, 255, 0.72);
+      border: 3px solid var(--pink-mid);
+      border-radius: 28px;
+      box-shadow: 0 14px 36px rgba(240, 98, 146, 0.2);
+      padding: 12px 10px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    /* Top Banner & Music */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .banner {
+      flex: 1;
+      text-align: center;
+      background: linear-gradient(90deg, var(--pink-deep), var(--pink-mid), var(--pink-deep));
+      color: var(--white);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 1px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(240, 98, 146, 0.3);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: all 0.45s ease;
+    }
+
+    .banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .music-btn {
+      background: var(--white);
+      border: 2px solid var(--pink-mid);
+      color: var(--pink-deep);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Center Orbit + Cake */
+    .orbit-area {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      animation: spin 18s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .usagi-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      transform: rotate(calc(var(--i) * 51.428deg)) translate(124px) rotate(calc(var(--i) * -51.428deg));
+    }
+
+    .usagi-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply; /* Tự loại nền trắng */
+      filter: drop-shadow(0 2px 4px rgba(240, 98, 146, 0.25));
+      animation: counter-spin 18s linear infinite;
+    }
+
+    @keyframes counter-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+
+    /* Cake in center */
+    .cake-wrap {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cake {
+      position: relative;
+      width: 120px;
+      height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .candle {
+      position: relative;
+      width: 12px;
+      height: 30px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 4px, #ff80ab 4px, #ff80ab 8px);
+      border-radius: 3px;
+      margin-bottom: -2px;
+      z-index: 2;
+    }
+
+    .flame {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 18px;
+      background: radial-gradient(circle at 50% 70%, #fffde7 0%, #ffeb3b 35%, #ff9800 70%, #f44336 100%);
+      border-radius: 50% 50% 35% 35%;
+      box-shadow: 0 0 12px #ff9800, 0 0 20px #ffeb3b;
+      animation: flicker 0.22s infinite alternate;
+    }
+
+    .flame.bright {
+      box-shadow: 0 0 18px #ff9800, 0 0 32px #ff4081;
+      transform: translateX(-50%) scale(1.18);
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) rotate(-3deg) scaleY(1); }
+      to { transform: translateX(-50%) rotate(3deg) scaleY(1.08); }
+    }
+
+    .cake-top {
+      width: 96px;
+      height: 24px;
+      background: var(--white);
+      border: 2px solid var(--pink-mid);
+      border-radius: 12px 12px 6px 6px;
+      position: relative;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding-top: 2px;
+      font-size: 13px;
+    }
+
+    .cake-base {
+      width: 118px;
+      height: 36px;
+      background: linear-gradient(180deg, var(--pink-mid), var(--pink-deep));
+      border-radius: 8px 8px 14px 14px;
+      border: 2px solid var(--white);
+      box-shadow: 0 6px 12px rgba(240, 98, 146, 0.28);
+    }
+
+    .cake-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink-deep);
+    }
+
+    /* 4 Minecraft-style Cats */
+    .cats-section {
+      width: 100%;
+      text-align: center;
+    }
+
+    .cats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      align-items: end;
+      padding: 6px 4px 2px;
+    }
+
+    .cat-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease;
+    }
+
+    .cat-btn:active { transform: scale(0.92); }
+
+    .cat-name {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--pink-mid);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Pixel Minecraft Cat SVG */
+    .mc-cat {
+      width: 58px;
+      height: 58px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 3px 4px rgba(122, 41, 70, 0.2));
+    }
+
+    .cat-hint {
+      font-size: 11px;
+      color: var(--pink-deep);
+      margin-top: 2px;
+    }
+
+    /* Wish Modal */
+    #wish-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(122, 41, 70, 0.35);
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 18px;
+    }
+
+    .wish-card {
+      background: var(--white);
+      border: 3px solid var(--pink-mid);
+      border-radius: 22px;
+      padding: 18px 20px;
+      width: min(330px, 90vw);
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(240, 98, 146, 0.3);
+    }
+
+    .wish-card h3 {
+      color: var(--pink-deep);
+      margin-bottom: 8px;
+      font-size: 17px;
+    }
+
+    .wish-card p {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Strawberries & Cakes -->
+  <div class="deco" style="top:4%;left:6%;">🍓</div>
+  <div class="deco" style="top:8%;right:8%;">🍰</div>
+  <div class="deco" style="bottom:8%;left:8%;">🧁</div>
+  <div class="deco" style="bottom:5%;right:6%;">🍓</div>
+
+  <!-- Password Screen -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <img class="lock-usagi" id="lock-usagi-img" alt="Usagi" />
+      <h2>Nhập mật khẩu nha 🍓</h2>
+      <input id="pw-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+      <button class="btn" onclick="checkPassword()">Mở quà</button>
+      <div id="lock-error"></div>
+    </div>
+  </div>
+
+  <!-- Main Single-Frame Stage -->
+  <div id="main-stage">
+    <div class="top-bar">
+      <div id="banner" class="banner">Doan Xuan Mai</div>
+      <button id="music-btn" class="music-btn" onclick="toggleMusic()">🎵 Nhạc: Tắt</button>
+    </div>
+
+    <div class="orbit-area">
+      <div class="orbit-ring" id="orbit-ring"></div>
+
+      <div class="cake-wrap">
+        <div class="cake">
+          <div class="candle">
+            <div class="flame" id="flame"></div>
+          </div>
+          <div class="cake-top"><span>🍓</span><span>🍓</span><span>🍓</span></div>
+          <div class="cake-base"></div>
+        </div>
+        <button class="btn" onclick="blowCandle()">🎂 Thổi nến</button>
+        <div class="cake-label" id="candle-status">Bấm thổi nến để hiện băng rôn!</div>
+      </div>
+    </div>
+
+    <div class="cats-section">
+      <div class="cats-row">
+        <!-- Tbao: Mèo vàng cam (Tabby) -->
+        <button class="cat-btn" onclick="showWish('Tbao')">
+          <span class="cat-name">Tbao</span>
+          <svg class="mc-cat" viewBox="0 0 16 16">
+            <rect x="2" y="2" width="3" height="3" fill="#e67e22"/>
+            <rect x="11" y="2" width="3" height="3" fill="#e67e22"/>
+            <rect x="2" y="4" width="12" height="10" fill="#f5a623"/>
+            <rect x="4" y="6" width="2" height="2" fill="#2c3e50"/>
+            <rect x="10" y="6" width="2" height="2" fill="#2c3e50"/>
+            <rect x="7" y="8" width="2" height="1" fill="#ff8a80"/>
+            <rect x="5" y="10" width="6" height="3" fill="#fff3e0"/>
+            <rect x="2" y="12" width="12" height="2" fill="#d35400"/>
+          </svg>
+        </button>
+
+        <!-- Xmai: Mèo hồng trắng (Cute) -->
+        <button class="cat-btn" onclick="showWish('Xmai')">
+          <span class="cat-name">Xmai</span>
+          <svg class="mc-cat" viewBox="0 0 16 16">
+            <rect x="2" y="2" width="3" height="3" fill="#f48fb1"/>
+            <rect x="11" y="2" width="3" height="3" fill="#f48fb1"/>
+            <rect x="2" y="4" width="12" height="10" fill="#ffffff"/>
+            <rect x="2" y="4" width="12" height="2" fill="#f8bbd0"/>
+            <rect x="4" y="6" width="2" height="2" fill="#4a148c"/>
+            <rect x="10" y="6" width="2" height="2" fill="#4a148c"/>
+            <rect x="7" y="8" width="2" height="1" fill="#f06292"/>
+            <rect x="3" y="9" width="2" height="1" fill="#f8bbd0"/>
+            <rect x="11" y="9" width="2" height="1" fill="#f8bbd0"/>
+          </svg>
+        </button>
+
+        <!-- Xmu: Mèo đen tím (Không hiện lời chúc) -->
+        <button class="cat-btn" style="cursor: default;">
+          <span class="cat-name">Xmu</span>
+          <svg class="mc-cat" viewBox="0 0 16 16">
+            <rect x="2" y="2" width="3" height="3" fill="#4a4e69"/>
+            <rect x="11" y="2" width="3" height="3" fill="#4a4e69"/>
+            <rect x="2" y="4" width="12" height="10" fill="#22223b"/>
+            <rect x="4" y="6" width="2" height="2" fill="#f2e9e4"/>
+            <rect x="10" y="6" width="2" height="2" fill="#f2e9e4"/>
+            <rect x="7" y="8" width="2" height="1" fill="#c9ada7"/>
+            <rect x="4" y="12" width="8" height="2" fill="#9a8c98"/>
+          </svg>
+        </button>
+
+        <!-- Lanh: Mèo xám xanh (British Shorthair) -->
+        <button class="cat-btn" onclick="showWish('Lanh')">
+          <span class="cat-name">Lanh</span>
+          <svg class="mc-cat" viewBox="0 0 16 16">
+            <rect x="2" y="2" width="3" height="3" fill="#607d8b"/>
+            <rect x="11" y="2" width="3" height="3" fill="#607d8b"/>
+            <rect x="2" y="4" width="12" height="10" fill="#90a4ae"/>
+            <rect x="4" y="6" width="2" height="2" fill="#1e293b"/>
+            <rect x="10" y="6" width="2" height="2" fill="#1e293b"/>
+            <rect x="7" y="8" width="2" height="1" fill="#f48fb1"/>
+            <rect x="5" y="10" width="6" height="3" fill="#eceff1"/>
+          </svg>
+        </button>
+      </div>
+      <div class="cat-hint">Bấm vào Tbao, Xmai, Lanh để đọc lời chúc 💌</div>
+    </div>
+  </div>
+
+  <!-- Wish Modal -->
+  <div id="wish-modal" onclick="closeWish()">
+    <div class="wish-card" onclick="event.stopPropagation()">
+      <h3 id="wish-title"></h3>
+      <p id="wish-text"></p>
+      <button class="btn" onclick="closeWish()">Đóng</button>
+    </div>
+  </div>
+
+  <!-- 1 Music Only -->
+  <audio id="bg-music" loop></audio>
+
+  <script>
+    // 1. Thay đúng tên file ảnh Usagi trong kho GitHub của bạn (7 ảnh)
+    const USAGI_IMAGES = [
+      '3a4ab278f54a1d00b1c47fde038.jpg',
+      '5edbb56ee1827fe2ae0edfc8b99.jpg',
+      '7c147de69aa69d7b5f7165047a7.jpg',
+      '7ce46a3eca3cdebdb2728f181.jpg',
+      '89b651d8c7938b9efe756dda2ef.jpg',
+      '8cc9cead58a7adc2c350f0a0507.jpg',
+      'fe849de9a5c10ce447cc4c1dd7c.jpg'
+    ];
+
+    // 2. Đường dẫn 1 bài nhạc duy nhất (nếu có file .mp3 cùng thư mục thì ghi tên file)
+    const AUDIO_SRC = ''; // ví dụ: 'nhac.mp3'
+
+    const WISHES = {
+      Xmai: 'Chúc cục dàng của Xuân Mai sinh nhật vui vẻ, tuổi mới thêm trẻ thêm khỏe và thêm thật nhiều niềm vui. Chúc em trên con đường tương lai không vướng phải khó khăn, mãi mãi vững chắc',
+      Tbao: 'Chúc Xuân Mu sinh nhật vui vẻ, thật nhiều niềm vui thật nhiều may mắn. Chúc Xuân Mu trẻ mãi không già',
+      Lanh: 'Chúc Xmu sinh nhật vui vẻ tuổi mới hồng hào. Thật nhiều sức khỏe thật nhiều bình an, chúc Xmu cute phô mai que'
+    };
+
+    // Set lock screen Usagi & orbit Usagi
+    document.getElementById('lock-usagi-img').src = USAGI_IMAGES[0];
+    const orbit = document.getElementById('orbit-ring');
+    USAGI_IMAGES.forEach((src, i) => {
+      const div = document.createElement('div');
+      div.className = 'usagi-item';
+      div.style.setProperty('--i', i);
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = 'Usagi ' + (i + 1);
+      div.appendChild(img);
+      orbit.appendChild(div);
+    });
+
+    const audio = document.getElementById('bg-music');
+    if (AUDIO_SRC) audio.src = AUDIO_SRC;
+    let isPlaying = false;
+
+    function toggleMusic() {
+      const btn = document.getElementById('music-btn');
+      if (!audio.src) {
+        btn.textContent = '🎵 Chưa gắn file nhạc';
+        return;
+      }
+      if (isPlaying) {
+        audio.pause();
+        btn.textContent = '🎵 Nhạc: Tắt';
+      } else {
+        audio.play().catch(() => {});
+        btn.textContent = '🎵 Nhạc: Bật';
+      }
+      isPlaying = !isPlaying;
+    }
+
+    function checkPassword() {
+      const val = document.getElementById('pw-input').value.trim();
+      const err = document.getElementById('lock-error');
+      if (val === '0101') {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('main-stage').style.display = 'flex';
+        err.textContent = '';
+      } else {
+        err.textContent = 'Sai mật khẩu rồi, thử 0101 nha!';
+      }
+    }
+
+    function blowCandle() {
+      document.getElementById('flame').classList.add('bright'); // Vẫn cháy sáng đẹp
+      document.getElementById('banner').classList.add('show');
+      document.getElementById('candle-status').textContent = 'Nến vẫn cháy lung linh rồi nè ✨';
+    }
+
+    function showWish(name) {
+      if (!WISHES[name]) return;
+      document.getElementById('wish-title').textContent = 'Lời chúc từ ' + name;
+      document.getElementById('wish-text').textContent = WISHES[name];
+      document.getElementById('wish-modal').style.display = 'flex';
+    }
+
+    function closeWish() {
+      document.getElementById('wish-modal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
